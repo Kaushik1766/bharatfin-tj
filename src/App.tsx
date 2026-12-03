@@ -160,6 +160,64 @@ export function FormField({
   );
 }
 
+export function DrillProgressHeader({
+  title,
+  step,
+  steps,
+  onBack,
+  onSelectStep,
+  onHelp,
+}: {
+  title: string;
+  step: number;
+  steps: { num: number; label: string }[];
+  onBack: () => void;
+  onSelectStep: (n: number) => void;
+  onHelp: () => void;
+}) {
+  const current = steps.find((s) => s.num === step) ?? steps[0];
+  const pct = Math.round((step / steps.length) * 100);
+
+  return (
+    <header className="idfc-drill-header">
+      <div className="idfc-drill-nav">
+        <button className="drill-icon-btn" onClick={onBack} aria-label="Back">
+          <ArrowLeft size={21} />
+        </button>
+        <span className="idfc-drill-title">{title}</span>
+        <button className="drill-icon-btn" onClick={onHelp} aria-label="Help">
+          <CircleHelp size={20} />
+        </button>
+      </div>
+      <div className="idfc-drill-progress-meta">
+        <span>
+          Step {step} of {steps.length} · <strong>{current.label}</strong>
+        </span>
+        <span>{pct}%</span>
+      </div>
+      <div className="idfc-drill-progress-track">
+        <div
+          className={`idfc-drill-progress-fill ${step === steps.length ? 'complete' : ''}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <div className="idfc-drill-step-tabs">
+        {steps.map((s) => (
+          <button
+            key={s.num}
+            type="button"
+            className={`idfc-drill-step-tab ${s.num === step ? 'active' : s.num < step ? 'done' : ''}`}
+            onClick={() => onSelectStep(s.num)}
+          >
+            {s.num < step ? '✓ ' : `${s.num}. `}
+            {s.label}
+          </button>
+        ))}
+      </div>
+    </header>
+  );
+}
+
 /* ==========================================================================
    1. PERSONAL LOAN DRILL DOWN (6 STEPS)
    Matches user screenshot & Figma specifications
@@ -203,7 +261,6 @@ export function PersonalLoanDrillDown({
   ];
 
   const sliderPercent = ((loanAmount - 50000) / (1000000 - 50000)) * 100;
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
 
   const handleBack = () => {
     if (step > 1) {
@@ -215,45 +272,14 @@ export function PersonalLoanDrillDown({
 
   return (
     <main className="entry entry--light drill-screen">
-      <div className="drill-top-nav">
-        <button className="drill-icon-btn" onClick={handleBack} aria-label="Back">
-          <ArrowLeft size={22} />
-        </button>
-        <button className="drill-icon-btn" onClick={() => showToast('Need loan help? Call 1800-200-8421')} aria-label="Help">
-          <CircleHelp size={21} />
-        </button>
-      </div>
-
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <DrillProgressHeader
+        title="Personal Loan"
+        step={step}
+        steps={stepsList}
+        onBack={handleBack}
+        onSelectStep={setStep}
+        onHelp={() => showToast('Need loan help? Call 1800-200-8421')}
+      />
 
       <div style={{ padding: '0 20px' }}>
         {step === 1 && (
@@ -886,7 +912,6 @@ export function FixedDepositDrillDown({
     { num: 6, label: 'Certificate' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
   const sliderPercent = ((amount - 10000) / (1000000 - 10000)) * 100;
 
   const handleBack = () => {
@@ -899,45 +924,14 @@ export function FixedDepositDrillDown({
 
   return (
     <main className="entry entry--light drill-screen">
-      <div className="drill-top-nav">
-        <button className="drill-icon-btn" onClick={handleBack} aria-label="Back">
-          <ArrowLeft size={22} />
-        </button>
-        <button className="drill-icon-btn" onClick={() => showToast('All bank deposits DICGC insured up to ₹5 Lakh')} aria-label="Help">
-          <CircleHelp size={21} />
-        </button>
-      </div>
-
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <DrillProgressHeader
+        title="Fixed Deposits"
+        step={step}
+        steps={stepsList}
+        onBack={handleBack}
+        onSelectStep={setStep}
+        onHelp={() => showToast('All bank deposits DICGC insured up to ₹5 Lakh')}
+      />
 
       <div style={{ padding: '0 20px' }}>
         {/* STEP 1: RATES */}
@@ -1401,8 +1395,6 @@ export function InsuranceDrillDown({
     { num: 6, label: 'Policy' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
-
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
@@ -1413,45 +1405,14 @@ export function InsuranceDrillDown({
 
   return (
     <main className="entry entry--light drill-screen">
-      <div className="drill-top-nav">
-        <button className="drill-icon-btn" onClick={handleBack} aria-label="Back">
-          <ArrowLeft size={22} />
-        </button>
-        <button className="drill-icon-btn" onClick={() => showToast('IRDAI authorised insurance partner products')} aria-label="Help">
-          <CircleHelp size={21} />
-        </button>
-      </div>
-
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <DrillProgressHeader
+        title="Insurance"
+        step={step}
+        steps={stepsList}
+        onBack={handleBack}
+        onSelectStep={setStep}
+        onHelp={() => showToast('IRDAI authorised insurance partner products')}
+      />
 
       <div style={{ padding: '0 20px' }}>
         {/* STEP 1: DISCOVERY */}
@@ -1818,8 +1779,6 @@ export function CreditCardDrillDown({
     { num: 5, label: 'Status' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
-
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
@@ -1830,45 +1789,14 @@ export function CreditCardDrillDown({
 
   return (
     <main className="entry entry--light drill-screen">
-      <div className="drill-top-nav">
-        <button className="drill-icon-btn" onClick={handleBack} aria-label="Back">
-          <ArrowLeft size={22} />
-        </button>
-        <button className="drill-icon-btn" onClick={() => showToast('Co-branded cards issued by partner banks')} aria-label="Help">
-          <CircleHelp size={21} />
-        </button>
-      </div>
-
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <DrillProgressHeader
+        title="Credit Cards"
+        step={step}
+        steps={stepsList}
+        onBack={handleBack}
+        onSelectStep={setStep}
+        onHelp={() => showToast('Co-branded cards issued by partner banks')}
+      />
 
       <div style={{ padding: '0 20px' }}>
         {step === 1 && (
@@ -2231,9 +2159,22 @@ export function BillPaymentDrillDown({
 
   if (stage === 'review') {
     return (
-      <>
-        <TopHeader title="Payment review" onBack={() => setStage('fetch')} />
-        <main className="screen-content review-screen">
+      <main className="entry entry--light drill-screen">
+        <DrillProgressHeader
+          title="Bill Payment"
+          step={2}
+          steps={[
+            { num: 1, label: 'Biller' },
+            { num: 2, label: 'Review' },
+            { num: 3, label: 'Receipt' },
+          ]}
+          onBack={() => setStage('fetch')}
+          onSelectStep={(n) => {
+            if (n === 1) setStage('fetch');
+          }}
+          onHelp={() => showToast('BBPS-authorised instant bill payments')}
+        />
+        <div className="screen-content review-screen">
           <div className="review-hero tone-teal">
             <ReceiptIndianRupee size={25} />
             <div>
@@ -2269,15 +2210,28 @@ export function BillPaymentDrillDown({
             </p>
           </div>
           <PrimaryButton onClick={() => setStage('success')}>Pay ₹2,840 securely</PrimaryButton>
-        </main>
-      </>
+        </div>
+      </main>
     );
   }
 
   return (
-    <>
-      <TopHeader title="Bill Payment" onBack={onBack} />
-      <main className="screen-content product-screen">
+    <main className="entry entry--light drill-screen">
+      <DrillProgressHeader
+        title="Bill Payment"
+        step={1}
+        steps={[
+          { num: 1, label: 'Biller' },
+          { num: 2, label: 'Review' },
+          { num: 3, label: 'Receipt' },
+        ]}
+        onBack={onBack}
+        onSelectStep={(n) => {
+          if (n === 2) setStage('review');
+        }}
+        onHelp={() => showToast('BBPS-authorised instant bill payments')}
+      />
+      <div className="screen-content product-screen" style={{ paddingTop: 0 }}>
         <section className="product-hero tone-teal">
           <div className="product-hero-icon">
             <ReceiptIndianRupee size={27} />
@@ -2325,8 +2279,8 @@ export function BillPaymentDrillDown({
         </div>
 
         <PrimaryButton onClick={() => setStage('review')}>Fetch bill details</PrimaryButton>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
 
@@ -2334,35 +2288,70 @@ export function BillPaymentDrillDown({
    ENTRY SCREENS (WELCOME, SIGN IN, OTP, CONSENT)
    ========================================================================== */
 export function WelcomeScreen({ onNext, openModal }: { onNext: () => void; openModal: (name: string) => void }) {
+  const highlights = [
+    {
+      icon: Fingerprint,
+      title: 'Zero-paperwork KYC',
+      desc: 'DigiLocker & Aadhaar-linked instant verification',
+    },
+    {
+      icon: Zap,
+      title: 'Instant UPI, Bills & Credit',
+      desc: 'Unified BBPS payments & pre-approved credit lines',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'RBI-Regulated Security',
+      desc: 'Bank-grade AES-256 encryption & revocable consent',
+    },
+  ];
+
   return (
-    <main className="entry welcome">
-      <div className="welcome-glow welcome-glow--one" />
-      <div className="welcome-glow welcome-glow--two" />
-      <div className="welcome-brand">
-        <Logo />
+    <main className="entry idfc-welcome">
+      <div className="idfc-welcome-top">
+        <Logo compact />
+        <button
+          type="button"
+          className="idfc-regulated-pill"
+          onClick={() => openModal('security')}
+        >
+          <ShieldCheck size={14} /> RBI-Regulated
+        </button>
       </div>
-      <section className="welcome-copy">
-        <div className="secure-pill" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
-          <ShieldCheck size={15} /> Secure financial marketplace
-        </div>
+
+      <section className="idfc-welcome-body">
+        <p className="eyebrow">DIGITAL BANKING & WEALTH</p>
         <h1>
           One app.
           <br />
           <span>Five financial journeys.</span>
         </h1>
-        <p>Discover, apply, track and service with trusted partners.</p>
-        <div className="journey-row" aria-label="Available services">
-          <span><BadgeIndianRupee /></span>
-          <span><Landmark /></span>
-          <span><HeartPulse /></span>
-          <span><CreditCard /></span>
-          <span><ReceiptIndianRupee /></span>
+        <p className="idfc-welcome-lead">
+          Discover, apply, track, and service loans, fixed deposits, cards, insurance, and bills in one calm space.
+        </p>
+
+        <div className="idfc-highlights-card">
+          {highlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="idfc-highlight-row">
+                <span className="idfc-highlight-icon">
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <small>{item.desc}</small>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
-      <section className="entry-actions">
+
+      <section className="idfc-welcome-foot">
         <PrimaryButton onClick={onNext}>Get started</PrimaryButton>
-        <p className="security-note" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
-          <LockKeyhole size={14} /> Secure OTP sign-in
+        <p className="idfc-welcome-note" onClick={() => openModal('security')}>
+          <LockKeyhole size={13} /> Encrypted OTP sign-in · Tap to view security
         </p>
       </section>
     </main>
@@ -2380,26 +2369,32 @@ export function SignInScreen({
 }) {
   return (
     <main className="entry entry--light">
-      <TopHeader title="Sign in" onBack={onBack} />
+      <TopHeader
+        title="Sign in"
+        onBack={onBack}
+        action={<span className="idfc-step-pill">1 / 3</span>}
+      />
       <section className="entry-form">
-        <div className="entry-illustration">
-          <Smartphone size={32} />
+        <div className="idfc-auth-card">
+          <p className="eyebrow">MOBILE VERIFICATION</p>
+          <h2>Use your mobile number</h2>
+          <p className="idfc-auth-sub">
+            We will send a 6-digit one-time password to verify your device.
+          </p>
+          <label className="field-label" htmlFor="mobile">Mobile number</label>
+          <div className="input-shell">
+            <span className="prefix">+91</span>
+            <input
+              id="mobile"
+              inputMode="numeric"
+              defaultValue="98765 43210"
+              aria-label="Mobile number"
+            />
+            <CircleCheck className="input-check" size={18} color="#16A34A" />
+          </div>
+          <PrimaryButton onClick={onNext}>Send OTP</PrimaryButton>
         </div>
-        <p className="eyebrow">Welcome to Bharatfincred</p>
-        <h2>Use your mobile number to continue</h2>
-        <label className="field-label" htmlFor="mobile">Mobile number</label>
-        <div className="input-shell">
-          <span className="prefix">+91</span>
-          <input
-            id="mobile"
-            inputMode="numeric"
-            defaultValue="98765 43210"
-            aria-label="Mobile number"
-          />
-          <CircleCheck className="input-check" size={19} color="#16A34A" />
-        </div>
-        <PrimaryButton onClick={onNext}>Send OTP</PrimaryButton>
-        <p className="legal">
+        <p className="legal centered">
           By continuing, you agree to the{' '}
           <button
             type="button"
@@ -2419,7 +2414,7 @@ export function SignInScreen({
         </p>
       </section>
       <div className="entry-trust" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
-        <LockKeyhole size={15} /> Secure login <span /> Session controls
+        <LockKeyhole size={14} /> Secure login <span /> Session controls
       </div>
     </main>
   );
@@ -2448,33 +2443,39 @@ export function OtpScreen({
 
   return (
     <main className="entry entry--light">
-      <TopHeader title="Verify OTP" onBack={onBack} />
+      <TopHeader
+        title="Verify OTP"
+        onBack={onBack}
+        action={<span className="idfc-step-pill">2 / 3</span>}
+      />
       <section className="entry-form">
-        <div className="entry-illustration">
-          <MessageCircleQuestion size={32} />
+        <div className="idfc-auth-card">
+          <p className="eyebrow">ONE-TIME PASSWORD</p>
+          <h2>Sent to +91 98••• ••210</h2>
+          <p className="idfc-auth-sub">
+            Enter the 6-digit verification code to continue safely.
+          </p>
+          <div className="otp-row">
+            {digits.map((digit, i) => (
+              <input
+                key={i}
+                value={digit}
+                onChange={(e) => updateDigit(i, e.target.value)}
+                inputMode="numeric"
+                aria-label={`Digit ${i + 1}`}
+              />
+            ))}
+          </div>
+          <PrimaryButton onClick={onNext} disabled={digits.some((d) => !d)}>
+            Verify & continue
+          </PrimaryButton>
+          <button className="text-button" onClick={handleResend}>
+            Resend code in <strong>00:{timer < 10 ? `0${timer}` : timer}</strong>
+          </button>
         </div>
-        <p className="eyebrow">Enter the 6-digit code</p>
-        <h2>Sent to +91 98••• ••210</h2>
-        <div className="otp-row">
-          {digits.map((digit, i) => (
-            <input
-              key={i}
-              value={digit}
-              onChange={(e) => updateDigit(i, e.target.value)}
-              inputMode="numeric"
-              aria-label={`Digit ${i + 1}`}
-            />
-          ))}
-        </div>
-        <PrimaryButton onClick={onNext} disabled={digits.some((d) => !d)}>
-          Verify & continue
-        </PrimaryButton>
-        <button className="text-button" onClick={handleResend}>
-          Resend code in <strong>00:{timer < 10 ? `0${timer}` : timer}</strong>
-        </button>
       </section>
       <p className="safe-message">
-        <ShieldCheck size={16} /> Your verification is encrypted and secure
+        <ShieldCheck size={15} /> Your verification is encrypted and secure
       </p>
     </main>
   );
@@ -2494,13 +2495,16 @@ export function ConsentScreen({ onBack, onNext }: { onBack: () => void; onNext: 
 
   return (
     <main className="entry entry--light">
-      <TopHeader title="Your consent" onBack={onBack} />
+      <TopHeader
+        title="Your consent"
+        onBack={onBack}
+        action={<span className="idfc-step-pill">3 / 3</span>}
+      />
       <section className="entry-form consent-form">
-        <div className="entry-illustration">
-          <ShieldCheck size={32} />
-        </div>
-        <p className="eyebrow">You’re in control</p>
-        <h2>Control how your data is used</h2>
+        <p className="eyebrow">DATA & PRIVACY LEDGER</p>
+        <h2 style={{ fontSize: '23px', margin: '6px 0 18px', color: 'var(--navy-2)' }}>
+          Control how your data is used
+        </h2>
         <div className="consent-list">
           {items.map(([title, subtitle], idx) => (
             <button
@@ -2549,10 +2553,11 @@ export function AppHeader({
           onClick={onNotifications}
           aria-label="Notifications"
         >
-          <Bell size={20} />
+          <Bell size={19} />
         </button>
-        <button className="avatar" onClick={onProfile} aria-label="Profile">
-          AS
+        <button className="idfc-user-pill" onClick={onProfile} aria-label="Profile">
+          <span className="avatar">AS</span>
+          <span>Arjun</span>
         </button>
       </div>
     </header>
@@ -2966,11 +2971,11 @@ export function ApplicationsScreen({
   });
 
   return (
-    <main className="screen-content standard-screen">
+    <main className="screen-content standard-screen with-nav">
       <div className="page-title">
-        <p className="eyebrow">YOUR JOURNEYS</p>
+        <p className="eyebrow">APPLICATION LEDGER</p>
         <h1>My applications</h1>
-        <p>Track progress and take the next step.</p>
+        <p>Track partner review status and resume pending steps.</p>
       </div>
 
       <div className="filter-tabs">
@@ -2985,43 +2990,33 @@ export function ApplicationsScreen({
         </button>
       </div>
 
-      <section className="application-list">
+      <section className="idfc-ledger-card">
         {filteredApps.map((app) => {
           const Icon = app.icon;
+          const isDone = app.progress === 100;
           return (
             <button
               key={app.ref}
-              className="application-card"
+              className="idfc-ledger-row"
               onClick={() => openDetails(app)}
             >
-              <div className={`product-icon tone-${app.tone}`}>
-                <Icon size={21} />
-              </div>
-              <div className="application-main">
-                <div>
-                  <strong>{app.name}</strong>
-                  <small>{app.ref}</small>
+              <span className={`idfc-ledger-icon tone-${app.tone}`}>
+                <Icon size={19} />
+              </span>
+              <div className="idfc-ledger-main">
+                <strong>{app.name}</strong>
+                <small>
+                  {app.ref} · {app.partner} · {app.date}
+                </small>
+                <div className="idfc-ledger-progress">
+                  <i className={isDone ? 'complete' : ''} style={{ width: `${app.progress}%` }} />
                 </div>
-                <span className={`status-chip ${app.progress === 100 ? 'complete' : ''}`}>
+              </div>
+              <div className="idfc-ledger-right">
+                <span className={`idfc-status-pill ${isDone ? 'complete' : ''}`}>
                   {app.status}
                 </span>
-                <div className="progress-track">
-                  <i style={{ width: `${app.progress}%` }} />
-                </div>
-                {app.progress < 100 ? (
-                  <p>
-                    {app.status.includes('KYC')
-                      ? 'Continue verification'
-                      : app.status.includes('Quote')
-                      ? 'Complete your quote'
-                      : 'Waiting for partner update'}{' '}
-                    <ChevronRight size={14} />
-                  </p>
-                ) : (
-                  <p style={{ color: '#16A34A' }}>
-                    Fulfilment complete · View certificate <ChevronRight size={14} />
-                  </p>
-                )}
+                <ChevronRight size={15} color="#9aa7b8" />
               </div>
             </button>
           );
@@ -3048,43 +3043,45 @@ export function PaymentsScreen({
   ];
 
   return (
-    <main className="screen-content standard-screen">
+    <main className="screen-content standard-screen with-nav">
       <div className="page-title">
-        <p className="eyebrow">PAYMENTS</p>
+        <p className="eyebrow">BBPS & UTILITY LEDGER</p>
         <h1>Pay & track bills</h1>
-        <p>Secure payments with clear status.</p>
+        <p>Statement-grade payment tracking with zero convenience fee.</p>
       </div>
 
-      <button className="pay-hero" onClick={openBill}>
-        <span>
-          <ReceiptIndianRupee size={24} />
+      <button className="idfc-pay-banner" onClick={openBill}>
+        <span className="idfc-pay-banner-icon">
+          <ReceiptIndianRupee size={21} />
         </span>
         <div>
           <small>QUICK ACTION</small>
           <strong>Pay a new bill</strong>
-          <p>FASTag, electricity, mobile & more</p>
+          <p>FASTag, electricity, mobile & DTH via BBPS</p>
         </div>
-        <ArrowRight size={20} />
+        <ArrowRight size={18} color="#0b2e6d" />
       </button>
 
       <div className="section-heading">
-        <h2>Recent activity</h2>
-        <button onClick={() => openReceipt(transactions[0])}>View all</button>
+        <h2>Recent statement</h2>
+        <button onClick={() => openReceipt(transactions[0])}>View receipt</button>
       </div>
 
-      <section className="transaction-list">
+      <section className="idfc-ledger-card">
         {transactions.map((tx) => (
-          <button key={tx.subtitle} onClick={() => openReceipt(tx)}>
+          <button key={tx.subtitle} className="idfc-ledger-row" onClick={() => openReceipt(tx)}>
             <span className="transaction-icon">
-              <ReceiptIndianRupee size={19} />
+              <ReceiptIndianRupee size={18} />
             </span>
-            <div>
+            <div className="idfc-ledger-main">
               <strong>{tx.title}</strong>
-              <small>{tx.subtitle}</small>
+              <small>{tx.subtitle} · {tx.biller}</small>
             </div>
-            <div>
-              <strong>{tx.amount}</strong>
-              <small className={tx.status === 'Reversed' ? 'reversed' : 'paid'}>{tx.status}</small>
+            <div className="idfc-ledger-right">
+              <span className="idfc-ledger-amount">{tx.amount}</span>
+              <span className={`idfc-status-pill ${tx.status === 'Reversed' ? 'reversed' : 'complete'}`}>
+                {tx.status}
+              </span>
             </div>
           </button>
         ))}
@@ -3116,29 +3113,33 @@ export function SupportScreen({
   const [desc, setDesc] = useState('Payment is showing as pending. Please help me check the current status.');
 
   return (
-    <main className="screen-content standard-screen">
+    <main className="screen-content standard-screen with-nav">
       <div className="page-title">
-        <p className="eyebrow">WE’RE HERE TO HELP</p>
+        <p className="eyebrow">CUSTOMER CARE</p>
         <h1>Help & support</h1>
-        <p>Get answers or track a service request.</p>
+        <p>Get instant answers or raise a tracked service request.</p>
       </div>
 
-      <div className="support-actions">
-        <button onClick={() => openModal('faqs')}>
-          <MessageCircleQuestion size={22} />
-          <span>
+      <div className="idfc-ledger-card">
+        <button className="idfc-ledger-row" onClick={() => openModal('faqs')}>
+          <span className="transaction-icon">
+            <MessageCircleQuestion size={19} />
+          </span>
+          <div className="idfc-ledger-main">
             <strong>Browse FAQs</strong>
             <small>Quick answers to common questions</small>
-          </span>
-          <ChevronRight size={18} />
+          </div>
+          <ChevronRight size={17} color="#9aa7b8" />
         </button>
-        <button onClick={() => openModal('call')}>
-          <Phone size={22} />
-          <span>
-            <strong>Call support</strong>
-            <small>Mon–Sat, 9 AM to 7 PM</small>
+        <button className="idfc-ledger-row" onClick={() => openModal('call')}>
+          <span className="transaction-icon">
+            <Phone size={19} />
           </span>
-          <ChevronRight size={18} />
+          <div className="idfc-ledger-main">
+            <strong>Call support</strong>
+            <small>Toll-free 1800-200-8421 · Mon–Sat, 9 AM to 7 PM</small>
+          </div>
+          <ChevronRight size={17} color="#9aa7b8" />
         </button>
       </div>
 
@@ -3196,31 +3197,33 @@ export function ProfileScreen({
   readiness: number;
 }) {
   return (
-    <main className="screen-content standard-screen">
-      <section className="profile-header">
-        <div className="profile-avatar">AS</div>
-        <div>
-          <h1>Arjun Sharma</h1>
-          <p>+91 98••• ••210</p>
-          <span>
-            <CircleCheck size={13} color="#16A34A" /> Mobile verified
-          </span>
+    <main className="screen-content standard-screen with-nav">
+      <section className="idfc-profile-card">
+        <div className="idfc-profile-top">
+          <div className="profile-avatar">AS</div>
+          <div>
+            <h1>Arjun Sharma</h1>
+            <p>+91 98••• ••210</p>
+            <span>
+              <CircleCheck size={12} color="#16A34A" /> Mobile & PAN verified
+            </span>
+          </div>
         </div>
-      </section>
-
-      <section className="profile-card" onClick={() => openSubModal('documents')} style={{ cursor: 'pointer' }}>
-        <div>
-          <span>Profile readiness</span>
-          <strong>{readiness}%</strong>
+        <div className="idfc-profile-grid" onClick={() => openSubModal('documents')}>
+          <div className="idfc-profile-stat">
+            <small>Profile readiness</small>
+            <strong>{readiness}% Complete</strong>
+            <div className="idfc-ledger-progress" style={{ marginTop: '6px' }}>
+              <i className={readiness === 100 ? 'complete' : ''} style={{ width: `${readiness}%` }} />
+            </div>
+          </div>
+          <div className="idfc-profile-stat">
+            <small>KYC Status</small>
+            <strong style={{ color: readiness === 100 ? 'var(--green)' : 'var(--orange)' }}>
+              {readiness === 100 ? 'Instant Approvals' : 'Add Income Proof →'}
+            </strong>
+          </div>
         </div>
-        <div className="progress-track">
-          <i style={{ width: `${readiness}%` }} />
-        </div>
-        <p>
-          {readiness === 100
-            ? '✓ Profile 100% complete! Instant approvals enabled.'
-            : 'Add income proof document to reach 100% readiness.'}
-        </p>
       </section>
 
       <section className="menu-list">
