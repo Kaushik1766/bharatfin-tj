@@ -2568,6 +2568,22 @@ export function HomeScreen({
   onProfile: () => void;
   openModal: (m: string) => void;
 }) {
+  const quickActions: { key: ProductKey; label: string }[] = [
+    { key: 'loan', label: 'Loan' },
+    { key: 'card', label: 'Cards' },
+    { key: 'fd', label: 'FD' },
+    { key: 'insurance', label: 'Insure' },
+    { key: 'bill', label: 'Pay Bills' },
+  ];
+
+  const productMeta: Record<ProductKey, { badge: string; stat: string; cta: string }> = {
+    loan: { badge: 'PRE-QUALIFIED', stat: '₹50L', cta: 'Check eligibility' },
+    fd: { badge: '7.40% P.A.', stat: '7.40%', cta: 'Compare rates' },
+    insurance: { badge: 'LIFE • HEALTH', stat: '₹50L', cta: 'View plans' },
+    card: { badge: 'ZERO JOINING', stat: '₹2.5L', cta: 'Explore cards' },
+    bill: { badge: 'INSTANT BBPS', stat: '₹0 Fee', cta: 'Pay now' },
+  };
+
   return (
     <>
       <AppHeader onNotifications={onNotifications} onProfile={onProfile} />
@@ -2575,16 +2591,73 @@ export function HomeScreen({
         <section className="greeting">
           <div>
             <p onClick={onProfile} style={{ cursor: 'pointer' }}>
-              Good morning, Arjun <span style={{ fontSize: '11px', color: '#2563EB', textDecoration: 'underline' }}>View profile</span>
+              Good morning, Arjun · <span className="greeting-profile-link">Profile</span>
             </p>
             <h1>Your financial hub</h1>
           </div>
           <span className="date-chip">Tue, 6 Oct</span>
         </section>
 
-        <button className="active-card" onClick={() => setTab('applications')}>
+        {/* Slice-inspired Interactive Digital Card & Active Limit Hero */}
+        <section className="slice-card-hero" onClick={() => openProduct('card')}>
+          <div className="slice-card-sheen" aria-hidden="true" />
+          <div className="slice-card-top">
+            <div>
+              <span className="slice-card-eyebrow">AVAILABLE CREDIT &amp; LOAN LINE</span>
+              <strong className="slice-card-balance">₹5,00,000</strong>
+            </div>
+            <button
+              type="button"
+              className="slice-card-status-pill"
+              onClick={(e) => {
+                e.stopPropagation();
+                setTab('applications');
+              }}
+            >
+              <RefreshCw size={12} />
+              <span>2 active</span>
+            </button>
+          </div>
+
+          <div className="slice-card-bottom">
+            <div className="slice-card-chip-row">
+              <span className="slice-emv-chip" aria-hidden="true" />
+              <span className="slice-card-number">••••  ••••  ••••  4891</span>
+            </div>
+            <div className="slice-card-meta">
+              <span>ARJUN SHARMA</span>
+              <span className="slice-card-cta">
+                Manage <ArrowRight size={13} />
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Thumb-friendly Quick Action Pill Dock */}
+        <section className="quick-dock" aria-label="Quick actions">
+          {quickActions.map(({ key, label }) => {
+            const item = PRODUCTS[key];
+            const Icon = item.icon;
+            return (
+              <button
+                key={key}
+                type="button"
+                className="quick-dock-item"
+                onClick={() => openProduct(key)}
+              >
+                <span className={`quick-dock-icon tone-${item.tone}`}>
+                  <Icon size={20} strokeWidth={2.1} />
+                </span>
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </section>
+
+        {/* Active Journeys Bento Strip */}
+        <button className="active-card bento-active-card" onClick={() => setTab('applications')}>
           <div className="active-card-icon">
-            <RefreshCw size={21} />
+            <RefreshCw size={20} />
           </div>
           <div>
             <span>CONTINUE WHERE YOU LEFT OFF</span>
@@ -2601,32 +2674,31 @@ export function HomeScreen({
           </div>
         </div>
 
-        <section className="product-grid">
+        {/* Asymmetric Minimalist Bento Grid */}
+        <section className="product-grid bento-grid">
           {(Object.keys(PRODUCTS) as ProductKey[]).map((key) => {
             const item = PRODUCTS[key];
+            const meta = productMeta[key];
             const Icon = item.icon;
             return (
               <button
                 key={key}
-                className={`product-card ${key === 'bill' ? 'product-card--wide' : ''}`}
+                className={`product-card bento-cell ${key === 'bill' ? 'product-card--wide' : ''}`}
                 onClick={() => openProduct(key)}
               >
-                <span className={`product-icon tone-${item.tone}`}>
-                  <Icon size={23} />
-                </span>
-                <strong>{item.title}</strong>
-                <small>{item.subtitle}</small>
+                <div className="bento-cell-top">
+                  <span className={`product-icon tone-${item.tone}`}>
+                    <Icon size={21} />
+                  </span>
+                  <span className={`bento-pill tone-${item.tone}`}>{meta.badge}</span>
+                </div>
+                <div className="bento-cell-body">
+                  <span className="bento-stat">{meta.stat}</span>
+                  <strong>{item.title}</strong>
+                  <small>{item.subtitle}</small>
+                </div>
                 <span className="card-link">
-                  {key === 'loan'
-                    ? 'Check eligibility'
-                    : key === 'fd'
-                    ? 'Compare rates'
-                    : key === 'card'
-                    ? 'Explore cards'
-                    : key === 'bill'
-                    ? 'Pay now'
-                    : 'View plans'}{' '}
-                  <ArrowRight size={14} />
+                  {meta.cta} <ArrowRight size={14} />
                 </span>
               </button>
             );
@@ -2635,7 +2707,7 @@ export function HomeScreen({
 
         <section className="reminder-card" onClick={() => openProduct('card')} style={{ cursor: 'pointer' }}>
           <span className="reminder-icon">
-            <FileCheck size={22} />
+            <FileCheck size={21} />
           </span>
           <div>
             <small>REMINDER</small>
