@@ -10,6 +10,8 @@ import {
   CircleHelp,
   CreditCard,
   Download,
+  Eye,
+  EyeOff,
   FileCheck,
   FileText,
   Fingerprint,
@@ -26,9 +28,11 @@ import {
   Search,
   ShieldCheck,
   Smartphone,
+  TrendingUp,
   User,
   Users,
   WalletCards,
+  X,
   Zap,
 } from 'lucide-react';
 
@@ -2568,41 +2572,322 @@ export function HomeScreen({
   onProfile: () => void;
   openModal: (m: string) => void;
 }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [hideBalances, setHideBalances] = useState(false);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const quickActions: { key: ProductKey; label: string; keywords: string }[] = [
+    { key: 'loan', label: 'Personal Loan', keywords: 'loan emi credit cash borrow' },
+    { key: 'card', label: 'Credit Cards', keywords: 'card cashback rewards limit' },
+    { key: 'fd', label: 'Fixed Deposit', keywords: 'fd deposit interest savings' },
+    { key: 'insurance', label: 'Insurance', keywords: 'health life motor cover policy' },
+    { key: 'bill', label: 'Bill Pay', keywords: 'bill fastag electricity mobile bbps' },
+  ];
+
+  const searchableItems = [
+    ...(Object.keys(PRODUCTS) as ProductKey[]).map((key) => ({
+      id: key,
+      title: PRODUCTS[key].title,
+      subtitle: `${PRODUCTS[key].subtitle} • ${PRODUCTS[key].range}`,
+      icon: PRODUCTS[key].icon,
+      tone: PRODUCTS[key].tone,
+      keywords: `${PRODUCTS[key].title} ${PRODUCTS[key].subtitle} ${PRODUCTS[key].description} ${
+        quickActions.find((q) => q.key === key)?.keywords ?? ''
+      }`.toLowerCase(),
+      onSelect: () => {
+        setSearchQuery('');
+        openProduct(key);
+      },
+    })),
+    {
+      id: 'applications',
+      title: 'My Applications',
+      subtitle: 'Track 2 active journeys & KYC status',
+      icon: FileText,
+      tone: 'blue',
+      keywords: 'applications status track kyc resume',
+      onSelect: () => {
+        setSearchQuery('');
+        setTab('applications');
+      },
+    },
+    {
+      id: 'support',
+      title: 'Help & Support',
+      subtitle: 'FAQs, helpline & service requests',
+      icon: Headphones,
+      tone: 'teal',
+      keywords: 'help support faq call ticket',
+      onSelect: () => {
+        setSearchQuery('');
+        setTab('support');
+      },
+    },
+  ];
+
+  const searchResults = normalizedQuery
+    ? searchableItems.filter(
+        (item) =>
+          item.title.toLowerCase().includes(normalizedQuery) ||
+          item.subtitle.toLowerCase().includes(normalizedQuery) ||
+          item.keywords.includes(normalizedQuery)
+      )
+    : [];
+
+  const visibleProductKeys = (Object.keys(PRODUCTS) as ProductKey[]).filter((key) => {
+    if (!normalizedQuery) return true;
+    const item = PRODUCTS[key];
+    return (
+      item.title.toLowerCase().includes(normalizedQuery) ||
+      item.subtitle.toLowerCase().includes(normalizedQuery) ||
+      item.description.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const maskAmount = (amount: string) => (hideBalances ? '₹ ••••••' : amount);
+
   return (
     <>
       <AppHeader onNotifications={onNotifications} onProfile={onProfile} />
-      <main className="screen-content home-screen">
+      <main className="screen-content home-screen with-nav">
         <section className="greeting">
           <div>
             <p onClick={onProfile} style={{ cursor: 'pointer' }}>
-              Good morning, Arjun <span style={{ fontSize: '11px', color: '#2563EB', textDecoration: 'underline' }}>View profile</span>
+              Good morning, Arjun ·{' '}
+              <span style={{ fontSize: '11.5px', color: 'var(--navy)', fontWeight: 650 }}>
+                Profile
+              </span>
             </p>
             <h1>Your financial hub</h1>
           </div>
           <span className="date-chip">Tue, 6 Oct</span>
         </section>
 
-        <button className="active-card" onClick={() => setTab('applications')}>
-          <div className="active-card-icon">
-            <RefreshCw size={21} />
+        {/* Universal Search Bar */}
+        <section className="idfc-search-wrap" aria-label="Search products and actions">
+          <div className="idfc-search-bar">
+            <Search size={17} className="idfc-search-icon" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search loans, FD rates, cards, bills..."
+              aria-label="Search products and quick actions"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="idfc-search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
-          <div>
-            <span>CONTINUE WHERE YOU LEFT OFF</span>
-            <strong>2 active applications</strong>
-            <small>1 reminder needs your attention</small>
+
+          {normalizedQuery && (
+            <div className="idfc-search-results">
+              {searchResults.length > 0 ? (
+                searchResults.map((res) => {
+                  const ResIcon = res.icon;
+                  return (
+                    <button
+                      key={res.id}
+                      type="button"
+                      className="idfc-search-result-row"
+                      onClick={res.onSelect}
+                    >
+                      <span className={`idfc-search-result-icon tone-${res.tone}`}>
+                        <ResIcon size={17} />
+                      </span>
+                      <div className="idfc-search-result-meta">
+                        <strong>{res.title}</strong>
+                        <small>{res.subtitle}</small>
+                      </div>
+                      <ChevronRight size={16} color="#9aa7b8" />
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="idfc-search-empty">
+                  No matching products or actions for “{searchQuery}”
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* One-Swipe Portfolio Carousel + Privacy Toggle */}
+        <div className="idfc-section-bar">
+          <span className="idfc-section-label">One-Swipe Portfolio</span>
+          <button
+            type="button"
+            className="idfc-privacy-btn"
+            onClick={() => setHideBalances((prev) => !prev)}
+            aria-label={hideBalances ? 'Show balances' : 'Hide balances'}
+          >
+            {hideBalances ? <Eye size={14} /> : <EyeOff size={14} />}
+            <span>{hideBalances ? 'Show ₹' : 'Hide ₹'}</span>
+          </button>
+        </div>
+
+        <section className="idfc-carousel" aria-label="Account and portfolio carousel">
+          <button
+            type="button"
+            className="idfc-portfolio-card idfc-portfolio-card--primary"
+            onClick={() => openProduct('loan')}
+          >
+            <div>
+              <div className="idfc-portfolio-top">
+                <span className="idfc-portfolio-tag">Pre-Approved Credit Line</span>
+                <span className="idfc-portfolio-icon">
+                  <BadgeIndianRupee size={17} />
+                </span>
+              </div>
+              <div className="idfc-portfolio-amount">{maskAmount('₹5,00,000')}</div>
+              <div className="idfc-portfolio-sub">Personal Loan • From 10.5% p.a.</div>
+            </div>
+            <div className="idfc-portfolio-foot">
+              <span>Check instant eligibility</span>
+              <ArrowRight size={14} />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="idfc-portfolio-card"
+            onClick={() => openProduct('fd')}
+          >
+            <div>
+              <div className="idfc-portfolio-top">
+                <span className="idfc-portfolio-tag">Active Fixed Deposit</span>
+                <span className="idfc-portfolio-icon tone-green">
+                  <Landmark size={17} />
+                </span>
+              </div>
+              <div className="idfc-portfolio-amount">{maskAmount('₹2,50,000')}</div>
+              <div className="idfc-portfolio-sub">7.40% p.a. • Maturing Oct 2027</div>
+            </div>
+            <div className="idfc-portfolio-foot">
+              <span>Compare partner FD rates</span>
+              <ArrowRight size={14} />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="idfc-portfolio-card"
+            onClick={() => openProduct('insurance')}
+          >
+            <div>
+              <div className="idfc-portfolio-top">
+                <span className="idfc-portfolio-tag">Active Insurance Cover</span>
+                <span className="idfc-portfolio-icon tone-violet">
+                  <HeartPulse size={17} />
+                </span>
+              </div>
+              <div className="idfc-portfolio-amount">{maskAmount('₹50,00,000')}</div>
+              <div className="idfc-portfolio-sub">Health & Term Protection • Active</div>
+            </div>
+            <div className="idfc-portfolio-foot">
+              <span>View & upgrade plans</span>
+              <ArrowRight size={14} />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="idfc-portfolio-card"
+            onClick={() => setTab('applications')}
+          >
+            <div>
+              <div className="idfc-portfolio-top">
+                <span className="idfc-portfolio-tag">Active Applications</span>
+                <span className="idfc-portfolio-icon tone-orange">
+                  <RefreshCw size={16} />
+                </span>
+              </div>
+              <div className="idfc-portfolio-amount">2 Active</div>
+              <div className="idfc-portfolio-sub">1 card KYC reminder needs attention</div>
+            </div>
+            <div className="idfc-portfolio-foot">
+              <span>Track & resume journeys</span>
+              <ArrowRight size={14} />
+            </div>
+          </button>
+        </section>
+
+        {/* Thumb-Zone Quick Actions Row */}
+        <section className="idfc-quick-actions" aria-label="Quick actions">
+          {quickActions.map((qa) => {
+            const item = PRODUCTS[qa.key];
+            const Icon = item.icon;
+            return (
+              <button
+                key={qa.key}
+                type="button"
+                className="idfc-quick-action"
+                onClick={() => openProduct(qa.key)}
+              >
+                <span className={`idfc-quick-icon tone-${item.tone}`}>
+                  <Icon size={20} />
+                </span>
+                <span>{qa.label}</span>
+              </button>
+            );
+          })}
+        </section>
+
+        {/* Minimalist Insights: Monthly Cashflow & EMI Snapshot */}
+        <section className="idfc-insights-card" aria-label="Monthly Cashflow and EMI Snapshot">
+          <div className="idfc-insights-head">
+            <h3>Monthly Cashflow & EMI Snapshot</h3>
+            <span className="idfc-insights-pill">
+              <TrendingUp size={12} /> Healthy
+            </span>
           </div>
-          <ChevronRight size={20} />
-        </button>
+          <div className="idfc-insights-grid">
+            <div className="idfc-insight-metric">
+              <small>Monthly Outflow</small>
+              <strong>{hideBalances ? '₹ •••••' : '₹34,200'}</strong>
+            </div>
+            <div className="idfc-insight-metric">
+              <small>Active EMI</small>
+              <strong>{hideBalances ? '₹ •••••' : '₹12,000'}</strong>
+            </div>
+            <div className="idfc-insight-metric">
+              <small>FD Yield / mo</small>
+              <strong className="positive">{hideBalances ? '+₹ ••••' : '+₹1,540'}</strong>
+            </div>
+          </div>
+          <div className="idfc-insights-bar-wrap">
+            <div className="idfc-insights-bar">
+              <span className="idfc-insights-bar-fill--navy" style={{ width: '52%' }} />
+              <span className="idfc-insights-bar-fill--green" style={{ width: '34%' }} />
+            </div>
+            <div className="idfc-insights-legend">
+              <span>Bills & EMIs (52%)</span>
+              <span>Savings & FD Allocation (34%)</span>
+            </div>
+          </div>
+        </section>
 
         <div className="section-heading">
           <div>
             <p className="eyebrow">EXPLORE PRODUCTS</p>
             <h2>What can we help with?</h2>
           </div>
+          {normalizedQuery && (
+            <button type="button" onClick={() => setSearchQuery('')}>
+              Show all
+            </button>
+          )}
         </div>
 
         <section className="product-grid">
-          {(Object.keys(PRODUCTS) as ProductKey[]).map((key) => {
+          {visibleProductKeys.map((key) => {
             const item = PRODUCTS[key];
             const Icon = item.icon;
             return (
@@ -2612,7 +2897,7 @@ export function HomeScreen({
                 onClick={() => openProduct(key)}
               >
                 <span className={`product-icon tone-${item.tone}`}>
-                  <Icon size={23} />
+                  <Icon size={22} />
                 </span>
                 <strong>{item.title}</strong>
                 <small>{item.subtitle}</small>
