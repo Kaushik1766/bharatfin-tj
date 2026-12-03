@@ -1206,3 +1206,551 @@
   bottom: 94px;
   border-radius: 99px;
 }
+
+
+/* ==========================================================================
+   FULL-APP SLICE MINIMALIST BENTO REVAMP (ENTRY, AUTH, TABS & DRILL-DOWNS)
+   ========================================================================== */
+
+/* 1. Welcome Screen — Light High-Whitespace Canvas + Interactive 3D Super-Card */
+.welcome-slice {
+  background: linear-gradient(180deg, #ffffff 0%, var(--surface) 100%);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(22px, 3.5vh) 22px 28px;
+}
+
+.welcome-slice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.welcome-brand-pill {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  box-shadow: 0 4px 14px rgba(11, 46, 109, 0.05);
+}
+
+.welcome-brand-pill .brand--compact {
+  width: 136px;
+}
+
+.welcome-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #eaf8ef;
+  color: var(--green);
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.welcome-slice-hero {
+  margin: auto 0;
+  padding: 24px 0 18px;
+}
+
+.welcome-slice-hero h1 {
+  font-size: clamp(40px, 11vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: var(--navy-2);
+}
+
+.welcome-slice-hero h1 span {
+  color: var(--orange);
+}
+
+.welcome-slice-hero > p {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 370px;
+}
+
+.welcome-supercard {
+  position: relative;
+  overflow: hidden;
+  margin-top: 24px;
+  border-radius: 26px;
+  padding: 22px;
+  background: linear-gradient(135deg, var(--navy-2) 0%, var(--navy) 55%, #164b9e 100%);
+  color: #ffffff;
+  box-shadow:
+    0 22px 48px rgba(11, 46, 109, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.welcome-supercard:hover {
+  transform: translateY(-3px) scale(1.01);
+}
+
+.welcome-supercard.flipped {
+  background: linear-gradient(135deg, #0b2e6d 0%, #174f9f 55%, #2563eb 100%);
+}
+
+.welcome-supercard-head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  color: rgba(217, 229, 247, 0.85);
+}
+
+.welcome-supercard-tap {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #ffffff;
+}
+
+.welcome-supercard-val {
+  position: relative;
+  margin: 22px 0 20px;
+  font-size: clamp(24px, 6.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.welcome-supercard-foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(217, 229, 247, 0.85);
+}
+
+.welcome-supercard-badge {
+  background: rgba(255, 107, 0, 0.92);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.welcome-pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.welcome-pill-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--navy);
+  box-shadow: 0 3px 10px rgba(11, 46, 109, 0.04);
+}
+
+.welcome-slice-actions .primary-button,
+.primary-button,
+.drill-btn {
+  border-radius: 999px;
+  min-height: 56px;
+}
+
+.security-note-light {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* 2. Auth Flow (SignIn, OTP, Consent) — Floating Rounded Bento Sheets */
+.entry-slice-bg {
+  background: var(--surface);
+}
+
+.entry-bento-wrap {
+  padding: 4vh 18px 20px;
+  max-width: 540px;
+}
+
+.entry-bento-sheet {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 26px 22px;
+  box-shadow: 0 12px 36px rgba(11, 46, 109, 0.06);
+}
+
+.entry-bento-sheet h2 {
+  font-size: clamp(24px, 6.5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--navy-2);
+  margin: 8px 0 24px;
+}
+
+.slice-icon-pill {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: #eaf1ff;
+  color: var(--navy);
+  margin-bottom: 18px;
+}
+
+.slice-input-shell {
+  border-radius: 20px;
+  height: 60px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  padding: 0 18px;
+}
+
+.slice-input-shell:focus-within {
+  background: #ffffff;
+  border-color: var(--navy);
+}
+
+.slice-otp-row {
+  gap: 8px;
+  margin: 8px 0 24px;
+}
+
+.slice-otp-row input {
+  border-radius: 16px;
+  height: 60px;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--navy-2);
+}
+
+.slice-otp-row input:focus {
+  background: #ffffff;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(11, 46, 109, 0.08);
+}
+
+.slice-consent-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.slice-consent-pill {
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 14px 16px;
+  background: var(--surface);
+  grid-template-columns: 24px 1fr auto;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.slice-consent-pill.active {
+  border-color: var(--navy);
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(11, 46, 109, 0.05);
+}
+
+.slice-toggle-pill {
+  border-radius: 999px;
+}
+
+.slice-consent-state {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--green);
+  background: #eaf8ef;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* 3. Slice Segmented Pill Stepper (All 5 Drill-Downs) */
+.slice-stepper {
+  padding: 6px 20px 20px;
+}
+
+.slice-stepper-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.slice-stepper-count {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slice-stepper-pill {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--navy);
+  background: #eaf1ff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.slice-stepper-segments {
+  display: flex;
+  gap: 6px;
+}
+
+.slice-stepper-seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #dde4ee;
+  border: 0;
+  padding: 0;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.slice-stepper-seg.filled {
+  background: var(--green);
+}
+
+.slice-stepper-seg.current {
+  background: var(--navy);
+  transform: scaleY(1.25);
+}
+
+/* 4. Header & Detached Floating Pill Bottom Nav */
+.app-header .icon-button {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.slice-card-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.bottom-nav {
+  border-radius: 999px;
+  bottom: 14px;
+  width: min(calc(100% - 28px), 660px);
+  height: 66px;
+  padding: 6px 8px;
+}
+
+/* 5. Secondary Tabs (Applications, Payments, Support, Profile, Notifications) */
+.filter-tabs {
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-tabs button {
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.application-card {
+  border-radius: 24px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 28px rgba(11, 46, 109, 0.05);
+}
+
+.status-chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 10px;
+}
+
+.bento-summary-tile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 28px rgba(11, 46, 109, 0.05);
+}
+
+.bento-summary-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.bento-summary-figure {
+  display: block;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy-2);
+  line-height: 1.05;
+}
+
+.bento-summary-pill {
+  background: #eaf8ef;
+  color: var(--green);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.pay-hero {
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.transaction-list {
+  border-radius: 24px;
+}
+
+.transaction-list button {
+  padding: 16px 18px;
+}
+
+.support-actions {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.support-actions button {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  border-radius: 24px;
+  padding: 18px;
+  align-items: start;
+}
+
+.support-actions button svg:last-child {
+  display: none;
+}
+
+.support-form {
+  border-radius: 24px;
+  padding: 22px;
+}
+
+.support-form textarea {
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 13px;
+}
+
+.profile-bento-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.profile-bento-tile {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 8px 28px rgba(11, 46, 109, 0.05);
+}
+
+.profile-bento-num {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy-2);
+  margin-bottom: 2px;
+}
+
+.profile-bento-tile small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.profile-card {
+  border-radius: 24px;
+  padding: 18px 20px;
+}
+
+.menu-list {
+  border-radius: 24px;
+}
+
+.menu-list button {
+  padding: 15px 18px;
+}
+
+.sign-out {
+  border-radius: 999px;
+  min-height: 52px;
+}
+
+.notification-list {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.notification-list > div {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 20px rgba(11, 46, 109, 0.04);
+}
+
+/* 6. Drill-Downs & Success Screens */
+.amount-panel strong,
+.success-screen h1 {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.success-details {
+  border-radius: 24px;
+  padding: 8px 18px;
+  box-shadow: 0 8px 28px rgba(11, 46, 109, 0.05);
+}

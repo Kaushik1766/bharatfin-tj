@@ -156,6 +156,43 @@ export function FormField({
   );
 }
 
+export function SliceStepper({
+  steps,
+  currentStep,
+  onStepClick,
+}: {
+  steps: { num: number; label: string }[];
+  currentStep: number;
+  onStepClick?: (num: number) => void;
+}) {
+  const activeItem = steps.find((s) => s.num === currentStep) ?? steps[0];
+  return (
+    <div className="slice-stepper" aria-label={`Step ${currentStep} of ${steps.length}`}>
+      <div className="slice-stepper-meta">
+        <span className="slice-stepper-count">
+          Step {currentStep} of {steps.length}
+        </span>
+        <span className="slice-stepper-pill">{activeItem.label}</span>
+      </div>
+      <div className="slice-stepper-segments">
+        {steps.map((s) => {
+          const isFilled = s.num <= currentStep;
+          const isCurrent = s.num === currentStep;
+          return (
+            <button
+              key={s.num}
+              type="button"
+              className={`slice-stepper-seg ${isFilled ? 'filled' : ''} ${isCurrent ? 'current' : ''}`}
+              onClick={() => onStepClick?.(s.num)}
+              aria-label={`Step ${s.num}: ${s.label}`}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* ==========================================================================
    1. PERSONAL LOAN DRILL DOWN (6 STEPS)
    Matches user screenshot & Figma specifications
@@ -199,7 +236,6 @@ export function PersonalLoanDrillDown({
   ];
 
   const sliderPercent = ((loanAmount - 50000) / (1000000 - 50000)) * 100;
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
 
   const handleBack = () => {
     if (step > 1) {
@@ -220,36 +256,7 @@ export function PersonalLoanDrillDown({
         </button>
       </div>
 
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SliceStepper steps={stepsList} currentStep={step} onStepClick={setStep} />
 
       <div style={{ padding: '0 20px' }}>
         {step === 1 && (
@@ -882,7 +889,6 @@ export function FixedDepositDrillDown({
     { num: 6, label: 'Certificate' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
   const sliderPercent = ((amount - 10000) / (1000000 - 10000)) * 100;
 
   const handleBack = () => {
@@ -904,36 +910,7 @@ export function FixedDepositDrillDown({
         </button>
       </div>
 
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SliceStepper steps={stepsList} currentStep={step} onStepClick={setStep} />
 
       <div style={{ padding: '0 20px' }}>
         {/* STEP 1: RATES */}
@@ -1397,7 +1374,6 @@ export function InsuranceDrillDown({
     { num: 6, label: 'Policy' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
 
   const handleBack = () => {
     if (step > 1) {
@@ -1418,36 +1394,7 @@ export function InsuranceDrillDown({
         </button>
       </div>
 
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SliceStepper steps={stepsList} currentStep={step} onStepClick={setStep} />
 
       <div style={{ padding: '0 20px' }}>
         {/* STEP 1: DISCOVERY */}
@@ -1814,7 +1761,6 @@ export function CreditCardDrillDown({
     { num: 5, label: 'Status' },
   ];
 
-  const stepperProgressWidth = ((step - 1) / (stepsList.length - 1)) * 100;
 
   const handleBack = () => {
     if (step > 1) {
@@ -1835,36 +1781,7 @@ export function CreditCardDrillDown({
         </button>
       </div>
 
-      <div className="drill-stepper">
-        <div className="drill-stepper-progress">
-          <div
-            className="drill-stepper-progress-fill"
-            style={{ width: `${stepperProgressWidth}%` }}
-          />
-        </div>
-        {stepsList.map((s) => {
-          const isDone = s.num < step;
-          const isActive = s.num === step;
-          return (
-            <button
-              key={s.num}
-              className="drill-step-item"
-              onClick={() => setStep(s.num)}
-            >
-              <span
-                className={`drill-step-circle ${
-                  isActive ? 'active' : isDone ? 'completed' : ''
-                }`}
-              >
-                {isDone ? <Check size={13} strokeWidth={2.8} /> : s.num}
-              </span>
-              <span className={`drill-step-label ${isActive ? 'active' : ''}`}>
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SliceStepper steps={stepsList} currentStep={step} onStepClick={setStep} />
 
       <div style={{ padding: '0 20px' }}>
         {step === 1 && (
@@ -2229,6 +2146,17 @@ export function BillPaymentDrillDown({
     return (
       <>
         <TopHeader title="Payment review" onBack={() => setStage('fetch')} />
+        <SliceStepper
+          steps={[
+            { num: 1, label: 'Select Biller' },
+            { num: 2, label: 'Review Bill' },
+            { num: 3, label: 'Confirmed' },
+          ]}
+          currentStep={2}
+          onStepClick={(n) => {
+            if (n === 1) setStage('fetch');
+          }}
+        />
         <main className="screen-content review-screen">
           <div className="review-hero tone-teal">
             <ReceiptIndianRupee size={25} />
@@ -2273,6 +2201,14 @@ export function BillPaymentDrillDown({
   return (
     <>
       <TopHeader title="Bill Payment" onBack={onBack} />
+      <SliceStepper
+        steps={[
+          { num: 1, label: 'Select Biller' },
+          { num: 2, label: 'Review Bill' },
+          { num: 3, label: 'Confirmed' },
+        ]}
+        currentStep={1}
+      />
       <main className="screen-content product-screen">
         <section className="product-hero tone-teal">
           <div className="product-hero-icon">
@@ -2330,35 +2266,75 @@ export function BillPaymentDrillDown({
    ENTRY SCREENS (WELCOME, SIGN IN, OTP, CONSENT)
    ========================================================================== */
 export function WelcomeScreen({ onNext, openModal }: { onNext: () => void; openModal: (name: string) => void }) {
+  const [cardPreviewFlipped, setCardPreviewFlipped] = useState(false);
+
   return (
-    <main className="entry welcome">
-      <div className="welcome-glow welcome-glow--one" />
-      <div className="welcome-glow welcome-glow--two" />
-      <div className="welcome-brand">
-        <Logo />
-      </div>
-      <section className="welcome-copy">
-        <div className="secure-pill" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
-          <ShieldCheck size={15} /> Secure financial marketplace
+    <main className="entry welcome-slice">
+      <div className="welcome-slice-top">
+        <div className="welcome-brand-pill">
+          <Logo compact />
         </div>
+        <button
+          type="button"
+          className="welcome-pill-badge"
+          onClick={() => openModal('security')}
+        >
+          <ShieldCheck size={13} />
+          <span>RBI-Partnered</span>
+        </button>
+      </div>
+
+      <section className="welcome-slice-hero">
         <h1>
           One app.
           <br />
-          <span>Five financial journeys.</span>
+          <span>Five financial</span>
+          <br />
+          journeys.
         </h1>
-        <p>Discover, apply, track and service with trusted partners.</p>
-        <div className="journey-row" aria-label="Available services">
-          <span><BadgeIndianRupee /></span>
-          <span><Landmark /></span>
-          <span><HeartPulse /></span>
-          <span><CreditCard /></span>
-          <span><ReceiptIndianRupee /></span>
+        <p>Minimalist credit, deposits, cover &amp; bills — built for speed and total clarity.</p>
+
+        {/* Interactive Floating 3D-Hybrid BharatFin Super-Card Mockup */}
+        <div
+          className={`welcome-supercard ${cardPreviewFlipped ? 'flipped' : ''}`}
+          onClick={() => setCardPreviewFlipped((p) => !p)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') setCardPreviewFlipped((p) => !p);
+          }}
+          aria-label="Preview BharatFin Super-Card"
+        >
+          <div className="slice-card-sheen" aria-hidden="true" />
+          <div className="welcome-supercard-head">
+            <span>{cardPreviewFlipped ? 'INSTANT CREDIT LINE' : 'BHARATFIN SUPER-CARD'}</span>
+            <span className="welcome-supercard-tap">{cardPreviewFlipped ? 'Tap to mask' : 'Tap to preview'}</span>
+          </div>
+          <div className="welcome-supercard-val">
+            {cardPreviewFlipped ? '₹5,00,000' : '••••  ••••  ••••  4891'}
+          </div>
+          <div className="welcome-supercard-foot">
+            <div className="slice-card-chip-row" style={{ marginBottom: 0 }}>
+              <span className="slice-emv-chip" aria-hidden="true" />
+              <span>{cardPreviewFlipped ? '10.5% P.A. • ZERO FEE' : 'ARJUN SHARMA'}</span>
+            </div>
+            <span className="welcome-supercard-badge">RUPAY / VISA</span>
+          </div>
+        </div>
+
+        <div className="welcome-pill-strip" aria-label="Available services">
+          <span><BadgeIndianRupee size={14} /> Loans</span>
+          <span><CreditCard size={14} /> Cards</span>
+          <span><Landmark size={14} /> 7.4% FD</span>
+          <span><HeartPulse size={14} /> Cover</span>
+          <span><ReceiptIndianRupee size={14} /> BBPS</span>
         </div>
       </section>
-      <section className="entry-actions">
+
+      <section className="entry-actions welcome-slice-actions">
         <PrimaryButton onClick={onNext}>Get started</PrimaryButton>
-        <p className="security-note" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
-          <LockKeyhole size={14} /> Secure OTP sign-in
+        <p className="security-note-light" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
+          <LockKeyhole size={14} /> Secure OTP sign-in • Zero spam
         </p>
       </section>
     </main>
@@ -2375,44 +2351,46 @@ export function SignInScreen({
   openModal: (m: string) => void;
 }) {
   return (
-    <main className="entry entry--light">
+    <main className="entry entry--light entry-slice-bg">
       <TopHeader title="Sign in" onBack={onBack} />
-      <section className="entry-form">
-        <div className="entry-illustration">
-          <Smartphone size={32} />
+      <section className="entry-form entry-bento-wrap">
+        <div className="entry-bento-sheet">
+          <div className="entry-illustration slice-icon-pill">
+            <Smartphone size={26} />
+          </div>
+          <p className="eyebrow">WELCOME TO BHARATFINCRED</p>
+          <h2>Use your mobile number to continue</h2>
+          <label className="field-label" htmlFor="mobile">Mobile number</label>
+          <div className="input-shell slice-input-shell">
+            <span className="prefix">+91</span>
+            <input
+              id="mobile"
+              inputMode="numeric"
+              defaultValue="98765 43210"
+              aria-label="Mobile number"
+            />
+            <CircleCheck className="input-check" size={19} color="#16A34A" />
+          </div>
+          <PrimaryButton onClick={onNext}>Send OTP</PrimaryButton>
+          <p className="legal">
+            By continuing, you agree to the{' '}
+            <button
+              type="button"
+              onClick={() => openModal('terms')}
+              style={{ background: 'none', border: 'none', color: '#2563EB', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+            >
+              Terms
+            </button>{' '}
+            and acknowledge the{' '}
+            <button
+              type="button"
+              onClick={() => openModal('privacy')}
+              style={{ background: 'none', border: 'none', color: '#2563EB', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+            >
+              Privacy Notice
+            </button>.
+          </p>
         </div>
-        <p className="eyebrow">Welcome to Bharatfincred</p>
-        <h2>Use your mobile number to continue</h2>
-        <label className="field-label" htmlFor="mobile">Mobile number</label>
-        <div className="input-shell">
-          <span className="prefix">+91</span>
-          <input
-            id="mobile"
-            inputMode="numeric"
-            defaultValue="98765 43210"
-            aria-label="Mobile number"
-          />
-          <CircleCheck className="input-check" size={19} color="#16A34A" />
-        </div>
-        <PrimaryButton onClick={onNext}>Send OTP</PrimaryButton>
-        <p className="legal">
-          By continuing, you agree to the{' '}
-          <button
-            type="button"
-            onClick={() => openModal('terms')}
-            style={{ background: 'none', border: 'none', color: '#2563EB', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
-          >
-            Terms
-          </button>{' '}
-          and acknowledge the{' '}
-          <button
-            type="button"
-            onClick={() => openModal('privacy')}
-            style={{ background: 'none', border: 'none', color: '#2563EB', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
-          >
-            Privacy Notice
-          </button>.
-        </p>
       </section>
       <div className="entry-trust" onClick={() => openModal('security')} style={{ cursor: 'pointer' }}>
         <LockKeyhole size={15} /> Secure login <span /> Session controls
@@ -2443,31 +2421,33 @@ export function OtpScreen({
   };
 
   return (
-    <main className="entry entry--light">
+    <main className="entry entry--light entry-slice-bg">
       <TopHeader title="Verify OTP" onBack={onBack} />
-      <section className="entry-form">
-        <div className="entry-illustration">
-          <MessageCircleQuestion size={32} />
+      <section className="entry-form entry-bento-wrap">
+        <div className="entry-bento-sheet">
+          <div className="entry-illustration slice-icon-pill">
+            <MessageCircleQuestion size={26} />
+          </div>
+          <p className="eyebrow">ENTER THE 6-DIGIT CODE</p>
+          <h2>Sent to +91 98••• ••210</h2>
+          <div className="otp-row slice-otp-row">
+            {digits.map((digit, i) => (
+              <input
+                key={i}
+                value={digit}
+                onChange={(e) => updateDigit(i, e.target.value)}
+                inputMode="numeric"
+                aria-label={`Digit ${i + 1}`}
+              />
+            ))}
+          </div>
+          <PrimaryButton onClick={onNext} disabled={digits.some((d) => !d)}>
+            Verify &amp; continue
+          </PrimaryButton>
+          <button className="text-button" onClick={handleResend}>
+            Resend code in <strong>00:{timer < 10 ? `0${timer}` : timer}</strong>
+          </button>
         </div>
-        <p className="eyebrow">Enter the 6-digit code</p>
-        <h2>Sent to +91 98••• ••210</h2>
-        <div className="otp-row">
-          {digits.map((digit, i) => (
-            <input
-              key={i}
-              value={digit}
-              onChange={(e) => updateDigit(i, e.target.value)}
-              inputMode="numeric"
-              aria-label={`Digit ${i + 1}`}
-            />
-          ))}
-        </div>
-        <PrimaryButton onClick={onNext} disabled={digits.some((d) => !d)}>
-          Verify & continue
-        </PrimaryButton>
-        <button className="text-button" onClick={handleResend}>
-          Resend code in <strong>00:{timer < 10 ? `0${timer}` : timer}</strong>
-        </button>
       </section>
       <p className="safe-message">
         <ShieldCheck size={16} /> Your verification is encrypted and secure
@@ -2489,38 +2469,40 @@ export function ConsentScreen({ onBack, onNext }: { onBack: () => void; onNext: 
   ] as const;
 
   return (
-    <main className="entry entry--light">
+    <main className="entry entry--light entry-slice-bg">
       <TopHeader title="Your consent" onBack={onBack} />
-      <section className="entry-form consent-form">
-        <div className="entry-illustration">
-          <ShieldCheck size={32} />
+      <section className="entry-form consent-form entry-bento-wrap">
+        <div className="entry-bento-sheet">
+          <div className="entry-illustration slice-icon-pill">
+            <ShieldCheck size={26} />
+          </div>
+          <p className="eyebrow">YOU’RE IN CONTROL</p>
+          <h2>Control how your data is used</h2>
+          <div className="consent-list slice-consent-list">
+            {items.map(([title, subtitle], idx) => (
+              <button
+                key={title}
+                className={`consent-row slice-consent-pill ${consents[idx] ? 'active' : ''}`}
+                onClick={() => toggleConsent(idx)}
+              >
+                <span className={`checkbox slice-toggle-pill ${consents[idx] ? 'checked' : ''}`}>
+                  {consents[idx] && <Check size={13} strokeWidth={2.8} />}
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  <small>{subtitle}</small>
+                </span>
+                <span className="slice-consent-state">{consents[idx] ? 'Active' : 'Off'}</span>
+              </button>
+            ))}
+          </div>
+          <PrimaryButton onClick={onNext} disabled={consents.some((c) => !c)}>
+            Agree &amp; continue
+          </PrimaryButton>
+          <p className="legal centered">
+            You can review or withdraw optional consent anytime in Profile.
+          </p>
         </div>
-        <p className="eyebrow">You’re in control</p>
-        <h2>Control how your data is used</h2>
-        <div className="consent-list">
-          {items.map(([title, subtitle], idx) => (
-            <button
-              key={title}
-              className="consent-row"
-              onClick={() => toggleConsent(idx)}
-            >
-              <span className={`checkbox ${consents[idx] ? 'checked' : ''}`}>
-                {consents[idx] && <Check size={14} />}
-              </span>
-              <span>
-                <strong>{title}</strong>
-                <small>{subtitle}</small>
-              </span>
-              <ChevronRight size={17} />
-            </button>
-          ))}
-        </div>
-        <PrimaryButton onClick={onNext} disabled={consents.some((c) => !c)}>
-          Agree & continue
-        </PrimaryButton>
-        <p className="legal centered">
-          You can review or withdraw optional consent anytime in Profile.
-        </p>
       </section>
     </main>
   );
@@ -2568,6 +2550,8 @@ export function HomeScreen({
   onProfile: () => void;
   openModal: (m: string) => void;
 }) {
+  const [showCardDetails, setShowCardDetails] = useState(false);
+
   const quickActions: { key: ProductKey; label: string }[] = [
     { key: 'loan', label: 'Loan' },
     { key: 'card', label: 'Cards' },
@@ -2606,23 +2590,37 @@ export function HomeScreen({
               <span className="slice-card-eyebrow">AVAILABLE CREDIT &amp; LOAN LINE</span>
               <strong className="slice-card-balance">₹5,00,000</strong>
             </div>
-            <button
-              type="button"
-              className="slice-card-status-pill"
-              onClick={(e) => {
-                e.stopPropagation();
-                setTab('applications');
-              }}
-            >
-              <RefreshCw size={12} />
-              <span>2 active</span>
-            </button>
+            <div className="slice-card-actions-row">
+              <button
+                type="button"
+                className="slice-card-status-pill"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowCardDetails((v) => !v);
+                }}
+              >
+                <span>{showCardDetails ? 'Hide' : 'Show Card Details'}</span>
+              </button>
+              <button
+                type="button"
+                className="slice-card-status-pill"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTab('applications');
+                }}
+              >
+                <RefreshCw size={12} />
+                <span>2 active</span>
+              </button>
+            </div>
           </div>
 
           <div className="slice-card-bottom">
             <div className="slice-card-chip-row">
               <span className="slice-emv-chip" aria-hidden="true" />
-              <span className="slice-card-number">••••  ••••  ••••  4891</span>
+              <span className="slice-card-number">
+                {showCardDetails ? '4891  8204  1190  4891  •  CVV 742  •  09/29' : '••••  ••••  ••••  4891'}
+              </span>
             </div>
             <div className="slice-card-meta">
               <span>ARJUN SHARMA</span>
@@ -2838,9 +2836,17 @@ export function PaymentsScreen({
     <main className="screen-content standard-screen">
       <div className="page-title">
         <p className="eyebrow">PAYMENTS</p>
-        <h1>Pay & track bills</h1>
+        <h1>Pay &amp; track bills</h1>
         <p>Secure payments with clear status.</p>
       </div>
+
+      <section className="bento-summary-tile">
+        <div>
+          <span className="bento-summary-label">TOTAL PAID THIS MONTH</span>
+          <strong className="bento-summary-figure">₹4,439</strong>
+        </div>
+        <span className="bento-summary-pill">3 bills settled</span>
+      </section>
 
       <button className="pay-hero" onClick={openBill}>
         <span>
@@ -2992,6 +2998,19 @@ export function ProfileScreen({
           <span>
             <CircleCheck size={13} color="#16A34A" /> Mobile verified
           </span>
+        </div>
+      </section>
+
+      <section className="profile-bento-stats">
+        <div className="profile-bento-tile" onClick={() => openSubModal('documents')} style={{ cursor: 'pointer' }}>
+          <span className="bento-summary-label">READINESS</span>
+          <strong className="profile-bento-num">{readiness}%</strong>
+          <small>{readiness === 100 ? 'Instant approvals' : 'Upload income proof'}</small>
+        </div>
+        <div className="profile-bento-tile" onClick={() => openSubModal('personal')} style={{ cursor: 'pointer' }}>
+          <span className="bento-summary-label">KYC STATUS</span>
+          <strong className="profile-bento-num" style={{ color: 'var(--green)' }}>Verified</strong>
+          <small>PAN &amp; Aadhaar linked</small>
         </div>
       </section>
 
